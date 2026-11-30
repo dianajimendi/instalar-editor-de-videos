@@ -57,6 +57,7 @@ for c in brew git node npm python3 ffmpeg ffprobe yt-dlp whisper-cli; do
   printf "%-12s" "$c:"; command -v $c >/dev/null && echo "listo" || echo "falta"
 done
 ls -lh ~/.whisper-cpp/ggml-*.bin 2>/dev/null || echo "modelo whisper: falta"
+test -f ~/.claude/skills/remotion-best-practices/SKILL.md && echo "skill remotion: listo" || echo "skill remotion: falta"
 test -f ~/.claude/skills/watch/SKILL.md && echo "skill watch: listo" || echo "skill watch: falta"
 pwd
 ```
@@ -69,6 +70,7 @@ foreach ($c in "winget","git","node","npm","python","ffmpeg","ffprobe","yt-dlp")
 }
 "whisper-cli: " + $(if (Test-Path "$HOME\.whisper-cpp\bin\whisper-cli.exe") {"listo"} else {"falta"})
 Get-ChildItem "$HOME\.whisper-cpp\ggml-*.bin" -ErrorAction SilentlyContinue
+"skill remotion: " + $(if (Test-Path "$HOME\.claude\skills\remotion-best-practices\SKILL.md") {"listo"} else {"falta"})
 "skill watch: " + $(if (Test-Path "$HOME\.claude\skills\watch\SKILL.md") {"listo"} else {"falta"})
 Get-Location
 ```
@@ -261,24 +263,35 @@ No hace falta subir los videos al chat: basta con dejarlos en estas carpetas.
 Una skill es un paquete de instrucciones que le enseña a la IA a hacer algo bien. Esta enseña a
 editar con Remotion y meter motion graphics.
 
-Revisa primero si ya está: `ls .claude/skills 2>/dev/null` (y `~/.claude/skills`). Si aparece
-`remotion-best-practices`, no la reinstales.
+Se instala en las **skills personales** de la persona (`~/.claude/skills`, en Windows
+`%USERPROFILE%\.claude\skills`), no dentro de la carpeta del proyecto. Así queda disponible en
+todas sus carpetas y proyectos, no solo en esta.
 
-Si falta, instálala dentro de la carpeta del proyecto (igual que en el manual):
+Revisa primero si ya está en `~/.claude/skills/remotion-best-practices/SKILL.md`. Si está, no la
+reinstales. Si solo existe dentro del proyecto (`.claude/skills/remotion-best-practices`, porque
+se instaló con una versión anterior de esta skill), instálala también en las personales y deja
+la del proyecto como está.
+
+Si falta, instálala con la opción `-g` (global, para todo el usuario):
 
 ```bash
-npx -y skills add https://github.com/remotion-dev/skills --skill remotion-best-practices -a claude-code -y --copy
+npx -y skills add https://github.com/remotion-dev/skills --skill remotion-best-practices -a claude-code -g -y --copy
 ```
 
 (`--copy` deja los archivos copiados en vez de enlazados, que da menos problemas en Windows.)
 
-Si el instalador no acepta alguna opción, quítala y vuelve a correr el comando del manual tal
-cual: `npx skills add https://github.com/remotion-dev/skills --skill remotion-best-practices`,
-respondiendo "Claude Code" si pregunta para qué agente. Comprueba que existe
-`.claude/skills/remotion-best-practices/SKILL.md`.
+La skill `remotion-best-practices` es la entrada a todas las de Remotion: adentro trae las de
+subtítulos, crear video, Studio, render, multimedia, mapas, etc. No hace falta instalar otras.
+
+Si el instalador no acepta alguna opción, quítala y vuelve a correr
+`npx skills add https://github.com/remotion-dev/skills --skill remotion-best-practices -g`,
+respondiendo "Claude Code" si pregunta para qué agente y "Global" si pregunta dónde instalar.
+Comprueba que existe `~/.claude/skills/remotion-best-practices/SKILL.md` (en Windows
+`$HOME\.claude\skills\remotion-best-practices\SKILL.md`). Si el instalador la dejó en otra
+carpeta, cópiala a esa ruta.
 
 Cuéntale a la persona que desde ahora puede llamarla escribiendo `/remotion-best-practices` en
-la caja de mensaje (en una sesión nueva si en esta todavía no aparece).
+la caja de mensaje desde cualquier carpeta (en una sesión nueva si en esta todavía no aparece).
 
 ## Fase 6b · Skill watch (para que Claude "vea" videos)
 
@@ -374,7 +387,7 @@ Termina con el checklist marcado:
 - [ ] Whisper instalado, con su modelo descargado
 - [ ] Carpeta del proyecto abierta y de confianza
 - [ ] Subcarpetas "originales", "assets" y "exportados" creadas
-- [ ] Skill remotion-best-practices instalada (se llama con /)
+- [ ] Skill remotion-best-practices instalada en tus skills personales (se llama con / desde cualquier carpeta)
 - [ ] Skill watch instalada (`/watch` + link para analizar referencias)
 - [ ] Primer proyecto abierto en Remotion Studio (localhost)
 - [ ] Primer video exportado a MP4
